@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لديك رسالة خاصة ومميزة 🎁</title>
+
+    <!-- وسوم المعاينة البريئة عند مشاركة الرابط في واتساب وتيليجرام -->
+    <meta property="og:title" content="لديك رسالة خاصة ومميزة 🎁">
+    <meta property="og:description" content="تم إرسال محتوى خاص لك، اضغط للعرض الآن">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#6366f1">
+
+    <!-- خطوط جوجل: Cairo للعربية و JetBrains Mono للأكواد -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           1. الإعدادات العامة والمتغيرات
+        ========================================================= */
+        :root {
+            --font-ar: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+            --neon-green: #00ff41;
+            --neon-red: #ff2a4b;
+            --bg-dark: #05080a;
+            --primary-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            font-family: var(--font-ar);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 50%, #fdf2f8 100%);
+            color: #1e293b;
+            transition: background 0.4s ease;
+            position: relative;
+        }
+
+        body.mode-hack {
+            background: var(--bg-dark);
+            color: var(--neon-green);
+        }
+
+        body.mode-reveal {
+            background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 50%, #fdf2f8 100%);
+            color: #1e293b;
+            align-items: flex-start;
+            padding-top: 24px;
+            padding-bottom: 40px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================================
+           2. الكانفاس والطبقات السينمائية
+        ========================================================= */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #crt-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        #camera-flash {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            transition: opacity 0.08s ease-out;
+        }
+
+        #camera-flash.active {
+            opacity: 0.95;
+        }
+
+        /* زر كتم/تفعيل الصوت */
+        #mute-btn {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 60;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* =========================================================
+           3. المرحلة 1: بطاقات الطُعم (Gift / Voice / Photo)
+        ========================================================= */
+        .bait-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 28px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(99, 102, 241, 0.14);
+        }
+
+        .bait-badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 99px;
+            background: #ede9fe;
+            color: #6d28d9;
+            margin-bottom: 16px;
+        }
+
+        /* طُعم الهدية */
+        .gift-icon-wrap {
+            width: 92px;
+            height: 92px;
+            margin: 0 auto 20px;
+            border-radius: 26px;
+            background: var(--primary-grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            box-shadow: 0 12px 30px rgba(168, 85, 247, 0.4);
+            animation: float-glow 2.4s infinite ease-in-out;
+        }
+
+        @keyframes float-glow {
+            0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 12px 30px rgba(168, 85, 247, 0.35); }
+            50% { transform: translateY(-8px) scale(1.04); box-shadow: 0 18px 40px rgba(236, 72, 153, 0.5); }
+        }
+
+        .bait-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 10px;
+            line-height: 1.35;
+        }
+
+        .bait-subtitle {
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 26px;
+            line-height: 1.6;
+        }
+
+        /* طُعم الرسالة الصوتية */
+        .voice-player-box {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 18px 16px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            direction: ltr;
+        }
+
+        .voice-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .waveform {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 32px;
+        }
+
+        .wave-bar {
+            flex: 1;
+            background: #94a3b8;
+            border-radius: 4px;
+            animation: wave-pulse 1.4s infinite ease-in-out;
+        }
+
+        @keyframes wave-pulse {
+            0%, 100% { opacity: 0.5; transform: scaleY(0.8); }
+            50% { opacity: 1; transform: scaleY(1.15); }
+        }
+
+        .voice-duration {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        /* طُعم الصورة المشوشة */
+        .photo-blur-box {
+            position: relative;
+            width: 100%;
+            height: 190px;
+            border-radius: 20px;
+            margin-bottom: 22px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 45%, #f43f5e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .photo-blur-box::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            backdrop-filter: blur(18px);
+            background: rgba(15, 23, 42, 0.35);
+        }
+
+        .photo-blur-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .photo-lock-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .photo-tag {
+            font-size: 13px;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 4px 12px;
+            border-radius: 99px;
+        }
+
+        /* أزرار الدعوة للإجراء */
+        .cta-btn {
+            width: 100%;
+            min-height: 54px;
+            border: none;
+            border-radius: 18px;
+            color: #fff;
+            font-family: var(--font-ar);
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .cta-btn:active {
+            transform: scale(0.96);
+        }
+
+        .cta-gift {
+            background: var(--primary-grad);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.35);
+        }
+
+        .cta-voice {
+            background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+        }
+
+        .cta-photo {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+        }
+
+        .bait-footer {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* =========================================================
+           4. المرحلة 2: شاشة محاكاة الاختراق السينمائية
+        ========================================================= */
+        #stage-hack {
+            position: relative;
+            z-index: 15;
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* شريط التحذير الأحمر الوامض */
+        .emergency-banner {
+            background: rgba(127, 29, 29, 0.92);
+            border: 2px solid var(--neon-red);
+            border-radius: 16px;
+            padding: 12px 14px;
+            text-align: center;
+            color: #fff;
+            animation: alarm-flash 0.7s infinite alternate;
+        }
+
+        @keyframes alarm-flash {
+            0% { box-shadow: 0 0 10px rgba(255, 42, 75, 0.5); border-color: #ff2a4b; }
+            100% { box-shadow: 0 0 26px rgba(255, 42, 75, 0.95); border-color: #ff8fa3; }
+        }
+
+        .emergency-title {
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+        }
+
+        .emergency-sub {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #fecdd3;
+            margin-top: 2px;
+        }
+
+        /* بطاقة معلومات الجهاز المحلية */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .tele-item {
+            background: rgba(5, 15, 10, 0.88);
+            border: 1px solid rgba(0, 255, 65, 0.35);
+            border-radius: 12px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tele-label {
+            font-size: 11px;
+            color: #86efac;
+            opacity: 0.85;
+        }
+
+        .tele-val {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* نافذة الترمينال */
+        .terminal-box {
+            background: rgba(3, 8, 5, 0.92);
+            border: 1px solid rgba(0, 255, 65, 0.55);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 0 28px rgba(0, 255, 65, 0.15);
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0, 255, 65, 0.25);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #4ade80;
+            direction: ltr;
+        }
+
+        .term-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .term-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        #terminal-logs {
+            height: 210px;
+            overflow-y: auto;
+            font-size: 13.5px;
+            line-height: 1.65;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding-left: 4px;
+        }
+
+        .log-line {
+            text-shadow: 0 0 6px rgba(0, 255, 65, 0.5);
+            animation: log-in 0.2s ease-out;
+        }
+
+        .log-warn {
+            color: #facc15;
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+        }
+
+        .log-danger {
+            color: #ff4d6d;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(255, 77, 109, 0.7);
+        }
+
+        .log-tag {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        @keyframes log-in {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* شريط التقدم */
+        .progress-wrap {
+            margin-top: 12px;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #86efac;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 14px;
+            background: #052e16;
+            border: 1px solid rgba(0, 255, 65, 0.45);
+            border-radius: 99px;
+            overflow: hidden;
+            padding: 2px;
+        }
+
+        #progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #16a34a, #00ff41);
+            border-radius: 99px;
+            box-shadow: 0 0 12px rgba(0, 255, 65, 0.85);
+            transition: width 0.2s linear;
+        }
+
+        /* زر الهروب التفاعلي */
+        .panic-zone {
+            display: flex;
+            justify-content: center;
+            padding: 6px 0;
+            min-height: 64px;
+        }
+
+        #panic-btn {
+            min-height: 50px;
+            padding: 10px 24px;
+            border-radius: 14px;
+            border: 2px solid #ff4d6d;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: #fff;
+            font-family: var(--font-ar);
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(220, 38, 38, 0.6);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        /* اهتزاز الشاشة */
+        @keyframes screen-shake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-5px, 3px); }
+            40% { transform: translate(5px, -3px); }
+            60% { transform: translate(-4px, -4px); }
+            80% { transform: translate(4px, 4px); }
+        }
+
+        .shake-active {
+            animation: screen-shake 0.25s infinite;
+        }
+
+        /* شاشة العد التنازلي 3-2-1 */
+        #countdown-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #countdown-num {
+            font-family: var(--font-mono);
+            font-size: 110px;
+            font-weight: 900;
+            color: var(--neon-red);
+            text-shadow: 0 0 35px rgba(255, 42, 75, 0.9);
+            animation: pop-num 0.8s ease-out infinite;
+        }
+
+        .countdown-label {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        @keyframes pop-num {
+            0% { transform: scale(0.6); opacity: 0.4; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.9; }
+        }
+
+        /* =========================================================
+           5. المرحلة 3: شاشة كشف المقلب وأداة التخصيص
+        ========================================================= */
+        #stage-reveal {
+            position: relative;
+            z-index: 15;
+            width: 100%;
+            max-width: 460px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .reveal-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid #fde68a;
+            border-radius: 26px;
+            padding: 26px 20px;
+            text-align: center;
+            box-shadow: 0 18px 40px rgba(245, 158, 11, 0.14);
+        }
+
+        .reveal-emoji {
+            font-size: 62px;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            animation: bounce-emoji 1.5s infinite;
+        }
+
+        @keyframes bounce-emoji {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .reveal-title {
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b, #ea580c, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            line-height: 1.35;
+        }
+
+        .safe-badge {
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            color: #065f46;
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .custom-msg-box {
+            background: #fef3c7;
+            border: 1px dashed #f59e0b;
+            color: #92400e;
+            border-radius: 14px;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .sender-pill {
+            display: inline-block;
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 13.5px;
+            font-weight: 800;
+            padding: 6px 16px;
+            border-radius: 99px;
+            margin-bottom: 16px;
+        }
+
+        /* تقرير الضحية */
+        .stats-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 14px;
+            text-align: right;
+        }
+
+        .stats-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #475569;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        .stats-row:last-child {
+            border-bottom: none;
+        }
+
+        .stats-val {
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* قسم صمّم مقلبك الخاص */
+        .builder-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #e2e8f0;
+            border-radius: 26px;
+            padding: 22px 18px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .builder-title {
+            font-size: 18px;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        .builder-sub {
+            font-size: 13px;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .form-input {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            font-family: var(--font-ar);
+            font-size: 14px;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: #6366f1;
+        }
+
+        .bait-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .bait-opt {
+            min-height: 46px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            border-radius: 12px;
+            font-family: var(--font-ar);
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .bait-opt.active {
+            border-color: #6366f1;
+            background: #eef2ff;
+            color: #4338ca;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+        }
+
+        .link-preview-box {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: #334155;
+            word-break: break-all;
+            direction: ltr;
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-copy {
+            min-height: 48px;
+            border: none;
+            border-radius: 14px;
+            background: #4f46e5;
+            color: #fff;
+            font-family: var(--font-ar);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-wa {
+            min-height: 48px;
+            border: none;
+            border-radius: 14px;
+            background: #16a34a;
+            color: #fff;
+            font-family: var(--font-ar);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-replay {
+            width: 100%;
+            min-height: 46px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            background: #f8fafc;
+            color: #334155;
+            font-family: var(--font-ar);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* إشعار Toast */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 99px;
+            font-size: 13.5px;
+            font-weight: 700;
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- كانفاس الخلفية (مطر الماتريكس / قصاصات الاحتفال) -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- طبقة خطوط CRT لمرحلة الاختراق -->
+    <div id="crt-overlay" class="hidden"></div>
+
+    <!-- وميض فلاش الكاميرا الوهمي -->
+    <div id="camera-flash"></div>
+
+    <!-- زر كتم/تفعيل الصوت -->
+    <button id="mute-btn" class="hidden" aria-label="كتم أو تفعيل الصوت">🔊</button>
+
+    <!-- ==========================================
+         المرحلة 1: شاشة البداية (الطُعم القابل للتخصيص)
+    =========================================== -->
+    <main id="stage-bait" class="bait-card">
+        <!-- محتوى طُعم الهدية (الافتراضي) -->
+        <div id="bait-gift">
+            <div class="gift-icon-wrap">🎁</div>
+            <h1 id="gift-title" class="bait-title">لديك رسالة خاصة ومفاجأة!</h1>
+            <p id="gift-sub" class="bait-subtitle">أرسل لك صديقك بطاقة مميزة. اضغط بالأسفل لفتحها الآن.</p>
+            <button class="cta-btn cta-gift start-trigger">
+                <span>اضغط لفتح المفاجأة</span>
+                <span>✨</span>
+            </button>
+        </div>
+
+        <!-- محتوى طُعم الرسالة الصوتية -->
+        <div id="bait-voice" class="hidden">
+            <span class="bait-badge">🎙️ رسالة صوتية خاصة</span>
+            <h1 id="voice-title" class="bait-title">رسالة صوتية سرية لك 🎙️</h1>
+            <p id="voice-sub" class="bait-subtitle">تم إرسال تسجيل صوتي خاص لك من صديقك.</p>
+            <div class="voice-player-box">
+                <div class="voice-avatar">🎙️</div>
+                <div class="waveform" id="waveform-bars"></div>
+                <span class="voice-duration">0:18</span>
+            </div>
+            <button class="cta-btn cta-voice start-trigger">
+                <span>تشغيل الرسالة الصوتية</span>
+                <span>▶️</span>
+            </button>
+        </div>
+
+        <!-- محتوى طُعم الصورة المشوشة -->
+        <div id="bait-photo" class="hidden">
+            <span class="bait-badge">📸 صورة للعرض مرة واحدة</span>
+            <h1 id="photo-title" class="bait-title">تم إرسال صورة خاصة لك 📸</h1>
+            <p id="photo-sub" class="bait-subtitle">أرسل لك صديقك صورة سرية تختفي بعد المشاهدة.</p>
+            <div class="photo-blur-box">
+                <div class="photo-blur-content">
+                    <div class="photo-lock-circle">👁️</div>
+                    <span class="photo-tag">🔒 تختفي بعد المشاهدة</span>
+                </div>
+            </div>
+            <button class="cta-btn cta-photo start-trigger">
+                <span>اضغط لعرض الصورة</span>
+                <span>👁️</span>
+            </button>
+        </div>
+
+        <p class="bait-footer">محتوى خاص ومشفر • اضغط للعرض</p>
+    </main>
+
+    <!-- ==========================================
+         المرحلة 2: شاشة محاكاة الاختراق السينمائية
+    =========================================== -->
+    <section id="stage-hack" class="hidden">
+        <!-- شريط التحذير الأحمر -->
+        <div class="emergency-banner">
+            <div class="emergency-title">⚠️ تحذير أمني حرج | SYSTEM BREACH IN PROGRESS</div>
+            <div class="emergency-sub">UNAUTHORIZED ROOT SESSION // ENCRYPTING &amp; EXTRACTING</div>
+        </div>
+
+        <!-- بطاقة معلومات الجهاز (محلية 100%) -->
+        <div class="telemetry-grid">
+            <div class="tele-item">
+                <span class="tele-label">النظام المرصود</span>
+                <span id="tele-os" class="tele-val">جاري الفحص...</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">دقة الشاشة</span>
+                <span id="tele-res" class="tele-val">---</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">حالة البطارية</span>
+                <span id="tele-bat" class="tele-val">متصل بالنظام</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">رمز الجلسة</span>
+                <span id="tele-id" class="tele-val">ID-994-X</span>
+            </div>
+        </div>
+
+        <!-- نافذة الأوامر (الترمينال) -->
+        <div class="terminal-box">
+            <div class="terminal-header">
+                <div class="term-dots">
+                    <span class="term-dot" style="background:#ef4444;"></span>
+                    <span class="term-dot" style="background:#eab308;"></span>
+                    <span class="term-dot" style="background:#22c55e;"></span>
+                </div>
+                <span>root@device-shell:~# ./extract.sh</span>
+            </div>
+
+            <div id="terminal-logs"></div>
+
+            <div class="progress-wrap">
+                <div class="progress-meta">
+                    <span id="progress-status">جاري سحب البيانات...</span>
+                    <span id="progress-pct" style="font-family:var(--font-mono);">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- زر الهروب التفاعلي -->
+        <div class="panic-zone">
+            <button id="panic-btn">🛑 إيقاف الاختراق فوراً!</button>
+        </div>
+    </section>
+
+    <!-- شاشة العد التنازلي 3 - 2 - 1 -->
+    <div id="countdown-overlay" class="hidden">
+        <div id="countdown-num">3</div>
+        <div class="countdown-label">جاري الإرسال النهائي...</div>
+    </div>
+
+    <!-- ==========================================
+         المرحلة 3: شاشة كشف المقلب وأداة التخصيص
+    =========================================== -->
+    <section id="stage-reveal" class="hidden">
+        <div class="reveal-card">
+            <div class="reveal-emoji">😂🎉</div>
+            <h1 id="reveal-title" class="reveal-title">هدّي أعصابك 😂 أكلت المقلب يا بطل!</h1>
+
+            <div class="safe-badge">
+                ✅ جهازك آمن 100% — هذه مجرد صفحة محاكاة بصرية للضحك، لم يتم الوصول لأي ملف أو صورة أو كاميرا.
+            </div>
+
+            <div id="reveal-custom-msg" class="custom-msg-box hidden"></div>
+
+            <div id="reveal-sender" class="sender-pill">تم تنفيذ المقلب بواسطة: صديقك 😉</div>
+
+            <!-- تقرير الضحية المضحك -->
+            <div class="stats-card">
+                <div class="stats-title">📊 تقرير الضحية السريع</div>
+                <div class="stats-row">
+                    <span>مستوى التوتر المتوقع:</span>
+                    <span class="stats-val" style="color:#dc2626;">99.9%</span>
+                </div>
+                <div class="stats-row">
+                    <span>محاولات الهروب (ضغطات الإلغاء):</span>
+                    <span id="stat-taps" class="stats-val" style="color:#ea580c;">0</span>
+                </div>
+                <div class="stats-row">
+                    <span>حالة الجهاز الحقيقية:</span>
+                    <span class="stats-val" style="color:#059669;">سليم 100% 🛡️</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- أداة تخصيص الرابط ومشاركته -->
+        <div class="builder-card">
+            <h2 class="builder-title">صمّم مقلبك الخاص وشاركه 😈</h2>
+            <p class="builder-sub">خصّص الاسم وشكل الطُعم وأرسل الرابط لصديقك القادم!</p>
+
+            <div class="form-group">
+                <label class="form-label" for="inp-to">اسم صديقك (الضحية):</label>
+                <input type="text" id="inp-to" class="form-input" placeholder="مثال: أحمد">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="inp-from">اسمك أنت:</label>
+                <input type="text" id="inp-from" class="form-input" placeholder="مثال: خالد">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="inp-msg">رسالة إضافية عند كشف المقلب (اختياري):</label>
+                <input type="text" id="inp-msg" class="form-input" placeholder="مثال: اعترف كم نبض قلبك؟ 😂">
+            </div>
+
+            <label class="form-label">اختر شكل الطُعم (شاشة البداية):</label>
+            <div class="bait-selector">
+                <button type="button" class="bait-opt active" data-bait="gift">🎁 هدية</button>
+                <button type="button" class="bait-opt" data-bait="voice">🎙️ صوتية</button>
+                <button type="button" class="bait-opt" data-bait="photo">📸 صورة</button>
+            </div>
+
+            <div id="live-link" class="link-preview-box"></div>
+
+            <div class="action-grid">
+                <button type="button" id="copy-link-btn" class="btn-copy">نسخ الرابط المخصص 📋</button>
+                <button type="button" id="wa-share-btn" class="btn-wa">مشاركة عبر واتساب 💬</button>
+            </div>
+
+            <button type="button" id="replay-btn" class="btn-replay">إعادة تشغيل المقلب 🔄</button>
+        </div>
+    </section>
+
+    <!-- إشعار منبثق -->
+    <div id="toast">تم النسخ بنجاح ✅</div>
+
+    <script>
+        /* =========================================================
+           1. الحالة العامة وقراءة معاملات الرابط (URL Params)
+        ========================================================= */
+        const state = {
+            to: '',
+            from: '',
+            bait: 'gift',
+            msg: '',
+            muted: false,
+            panicTaps: 0,
+            canvasMode: 'idle',
+            os: 'جهاز ذكي',
+            res: `${window.screen.width}x${window.screen.height}`,
+            battery: 'متصل بالنظام'
+        };
+
+        let animFrameId = null;
+        let activeTimers = [];
+
+        // العناصر
+        const bodyEl = document.body;
+        const stageBait = document.getElementById('stage-bait');
+        const stageHack = document.getElementById('stage-hack');
+        const stageReveal = document.getElementById('stage-reveal');
+        const crtOverlay = document.getElementById('crt-overlay');
+        const cameraFlash = document.getElementById('camera-flash');
+        const muteBtn = document.getElementById('mute-btn');
+        const countdownOverlay = document.getElementById('countdown-overlay');
+        const countdownNum = document.getElementById('countdown-num');
+
+        const terminalLogs = document.getElementById('terminal-logs');
+        const progressFill = document.getElementById('progress-fill');
+        const progressPct = document.getElementById('progress-pct');
+        const panicBtn = document.getElementById('panic-btn');
+        const toastEl = document.getElementById('toast');
+
+        // توليد أعمدة الموجة الصوتية لطُعم الرسالة الصوتية
+        function buildWaveform() {
+            const container = document.getElementById('waveform-bars');
+            container.innerHTML = '';
+            const heights = [30, 65, 45, 90, 70, 40, 85, 100, 55, 75, 40, 95, 60, 35, 80, 50, 70, 40, 60, 30];
+            heights.forEach((h, i) => {
+                const bar = document.createElement('span');
+                bar.className = 'wave-bar';
+                bar.style.height = h + '%';
+                bar.style.animationDelay = (i * 0.08) + 's';
+                container.appendChild(bar);
+            });
+        }
+
+        // قراءة معاملات الرابط
+        function parseURLParams() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                state.to = (params.get('to') || '').trim();
+                state.from = (params.get('from') || '').trim();
+                const b = (params.get('bait') || 'gift').trim().toLowerCase();
+                state.bait = ['gift', 'voice', 'photo'].includes(b) ? b : 'gift';
+                state.msg = (params.get('msg') || '').trim();
+            } catch (e) {}
+            applyBaitUI();
+            syncBuilderInputs();
+        }
+
+        // تحديث واجهة الطُعم حسب المعاملات
+        function applyBaitUI() {
+            document.getElementById('bait-gift').classList.add('hidden');
+            document.getElementById('bait-voice').classList.add('hidden');
+            document.getElementById('bait-photo').classList.add('hidden');
+
+            const targetName = state.to ? ` يا ${state.to}` : '';
+            const senderText = state.from ? state.from : 'صديقك';
+
+            if (state.bait === 'voice') {
+                document.getElementById('bait-voice').classList.remove('hidden');
+                document.getElementById('voice-title').textContent = `رسالة صوتية سرية لك${targetName} 🎙️`;
+                document.getElementById('voice-sub').textContent = `أرسل لك ${senderText} تسجيلاً صوتياً خاصاً. اضغط للاستماع الآن.`;
+                document.title = 'لديك رسالة صوتية خاصة 🎙️';
+            } else if (state.bait === 'photo') {
+                document.getElementById('bait-photo').classList.remove('hidden');
+                document.getElementById('photo-title').textContent = `تم إرسال صورة خاصة لك${targetName} 📸`;
+                document.getElementById('photo-sub').textContent = `أرسل لك ${senderText} صورة سرية تختفي بعد المشاهدة.`;
+                document.title = 'لديك صورة خاصة للعرض 📸';
+            } else {
+                document.getElementById('bait-gift').classList.remove('hidden');
+                document.getElementById('gift-title').textContent = state.to
+                    ? `لديك رسالة خاصة ومفاجأة يا ${state.to}!`
+                    : 'لديك رسالة خاصة ومفاجأة!';
+                document.getElementById('gift-sub').textContent = `أرسل لك ${senderText} بطاقة مميزة. اضغط بالأسفل لفتحها الآن.`;
+                document.title = 'لديك رسالة خاصة ومميزة 🎁';
+            }
+        }
+
+        /* =========================================================
+           2. جمع بيانات محلية آمنة (بدون أي اتصال خارجي)
+        ========================================================= */
+        function detectLocalTelemetry() {
+            const ua = navigator.userAgent || '';
+            if (/Android/i.test(ua)) state.os = 'Android OS';
+            else if (/iPhone|iPad|iPod/i.test(ua)) state.os = 'Apple iOS';
+            else if (/Windows/i.test(ua)) state.os = 'Windows PC';
+            else if (/Mac/i.test(ua)) state.os = 'macOS';
+            else state.os = 'Mobile Device';
+
+            state.res = `${window.screen.width}x${window.screen.height}`;
+            document.getElementById('tele-os').textContent = state.os;
+            document.getElementById('tele-res').textContent = state.res;
+
+            if (navigator.getBattery) {
+                navigator.getBattery().then(bat => {
+                    const pct = Math.round(bat.level * 100);
+                    state.battery = `${pct}%`;
+                    document.getElementById('tele-bat').textContent = state.battery;
+                }).catch(() => {});
+            }
+        }
+
+        /* =========================================================
+           3. محرك المؤثرات الصوتية (Web Audio API) والاهتزاز
+        ========================================================= */
+        let audioCtx = null;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {}
+        }
+
+        function safeVibrate(pattern) {
+            try {
+                if (navigator.vibrate) navigator.vibrate(pattern);
+            } catch (e) {}
+        }
+
+        function playTone(freq, dur, type = 'square', vol = 0.05) {
+            if (state.muted || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        function sfxAlarm() {
+            playTone(520, 0.14, 'sawtooth', 0.06);
+            setTimeout(() => playTone(340, 0.18, 'sawtooth', 0.06), 150);
+        }
+
+        function sfxKeyClick() {
+            playTone(900 + Math.random() * 500, 0.035, 'square', 0.025);
+        }
+
+        function sfxRadarPing() {
+            playTone(1200, 0.15, 'sine', 0.05);
+        }
+
+        function sfxCameraShutter() {
+            if (state.muted || !audioCtx) return;
+            try {
+                const bufferSize = audioCtx.sampleRate * 0.09;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+                }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1800;
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start();
+            } catch (e) {}
+        }
+
+        function sfxCountdownBeep(high = false) {
+            playTone(high ? 980 : 620, 0.14, 'triangle', 0.08);
+        }
+
+        function sfxRevealChord() {
+            playTone(523.25, 0.16, 'triangle', 0.08); // C5
+            setTimeout(() => playTone(659.25, 0.16, 'triangle', 0.08), 110); // E5
+            setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.09), 220); // G5
+            setTimeout(() => playTone(1046.5, 0.35, 'triangle', 0.09), 340); // C6
+        }
+
+        /* =========================================================
+           4. كانفاس الخلفية: Matrix Rain + Confetti
+        ========================================================= */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let matrixDrops = [];
+        const matrixChars = '01ابتثجحخدذرزسشصضطظعغفقكلمنهوي#$%@!';
+        let confetti = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const cols = Math.ceil(canvas.width / 16);
+            matrixDrops = Array(cols).fill(1).map(() => Math.floor(Math.random() * -25));
+        }
+
+        function initConfetti() {
+            const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+            confetti = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                w: Math.random() * 10 + 6,
+                h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 3.2 + 2,
+                vx: Math.random() * 2 - 1,
+                rot: Math.random() * 360,
+                vrot: Math.random() * 7 - 3.5
+            }));
+        }
+
+        function renderCanvas() {
+            if (state.canvasMode === 'idle') {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+
+            if (state.canvasMode === 'matrix') {
+                ctx.fillStyle = 'rgba(5, 8, 10, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.font = '15px monospace';
+
+                for (let i = 0; i < matrixDrops.length; i++) {
+                    const ch = matrixChars.charAt(Math.floor(Math.random() * matrixChars.length));
+                    ctx.fillStyle = Math.random() > 0.92 ? '#ff2a4b' : '#00ff41';
+                    ctx.fillText(ch, i * 16, matrixDrops[i] * 16);
+                    if (matrixDrops[i] * 16 > canvas.height && Math.random() > 0.975) {
+                        matrixDrops[i] = 0;
+                    }
+                    matrixDrops[i]++;
+                }
+            } else if (state.canvasMode === 'confetti') {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confetti.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vrot;
+                    if (p.y > canvas.height) {
+                        p.y = -15;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+            }
+            animFrameId = requestAnimationFrame(renderCanvas);
+        }
+
+        function setCanvasMode(mode) {
+            state.canvasMode = mode;
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (mode === 'matrix') {
+                resizeCanvas();
+                renderCanvas();
+            } else if (mode === 'confetti') {
+                initConfetti();
+                renderCanvas();
+            }
+        }
+
+        /* =========================================================
+           5. تسلسل محاكاة الاختراق وزر الهروب التفاعلي
+        ========================================================= */
+        function clearTimers() {
+            activeTimers.forEach(id => clearTimeout(id));
+            activeTimers = [];
+        }
+
+        function addLog(tag, text, styleClass = '') {
+            const div = document.createElement('div');
+            div.className = `log-line ${styleClass}`;
+            div.innerHTML = `<span class="log-tag">[${tag}]</span> ${text}`;
+            terminalLogs.appendChild(div);
+            terminalLogs.scrollTop = terminalLogs.scrollHeight;
+            sfxKeyClick();
+        }
+
+        function triggerCameraFlash() {
+            sfxCameraShutter();
+            safeVibrate([80, 40, 80]);
+            cameraFlash.classList.add('active');
+            setTimeout(() => cameraFlash.classList.remove('active'), 160);
+        }
+
+        function startSimulation() {
+            initAudio();
+            clearTimers();
+            state.panicTaps = 0;
+
+            // إعادة ضبط زر الهروب
+            panicBtn.textContent = '🛑 إيقاف الاختراق فوراً!';
+            panicBtn.style.transform = 'translate(0, 0)';
+
+            // إظهار المرحلة 2
+            stageBait.classList.add('hidden');
+            stageReveal.classList.add('hidden');
+            stageHack.classList.remove('hidden');
+            stageHack.classList.remove('shake-active');
+            crtOverlay.classList.remove('hidden');
+            muteBtn.classList.remove('hidden');
+            bodyEl.className = 'mode-hack';
+
+            terminalLogs.innerHTML = '';
+            progressFill.style.width = '0%';
+            progressPct.textContent = '0%';
+
+            setCanvasMode('matrix');
+            sfxAlarm();
+            safeVibrate([120, 60, 120]);
+
+            const steps = [
+                { t: 250,  p: 10, tag: 'SYS',    txt: 'جاري تخطي جدار الحماية والاتصال بالجهاز...' },
+                { t: 1300, p: 24, tag: 'OK',     txt: 'تم الوصول للنظام بنجاح (Root Access Granted)', ping: true },
+                { t: 2400, p: 38, tag: 'SCAN',   txt: `تم رصد الجهاز: ${state.os} | الشاشة: ${state.res} | البطارية: ${state.battery}` },
+                { t: 3600, p: 52, tag: 'FILE',   txt: 'جاري فحص معرض الصور والملفات المخفية...' },
+                { t: 4800, p: 66, tag: 'WARN',   txt: '⚠️ تم العثور على 38 صورة سيلفي محرجة جداً!', cls: 'log-warn' },
+                { t: 6000, p: 78, tag: 'CHAT',   txt: 'جاري فحص محادثات واتساب والرسائل المحذوفة...' },
+                { t: 7200, p: 88, tag: 'ALERT',  txt: '😂 يا ساتر! جاري تحضير لقطات الشاشة لإرسالها لقروب العائلة...', cls: 'log-danger' },
+                { t: 8400, p: 95, tag: 'CAM',    txt: 'جاري تفعيل الكاميرا الأمامية لالتقاط ردة فعلك الآن... 📸', cls: 'log-warn', flash: true },
+                { t: 9600, p: 99, tag: 'UPLOAD', txt: 'جاري الرفع النهائي... 99%', cls: 'log-danger', shake: true }
+            ];
+
+            steps.forEach(s => {
+                const id = setTimeout(() => {
+                    addLog(s.tag, s.txt, s.cls || '');
+                    progressFill.style.width = `${s.p}%`;
+                    progressPct.textContent = `${s.p}%`;
+                    if (s.ping) sfxRadarPing();
+                    if (s.flash) triggerCameraFlash();
+                    if (s.shake) {
+                        stageHack.classList.add('shake-active');
+                        sfxAlarm();
+                        safeVibrate([150, 50, 150]);
+                    }
+                }, s.t);
+                activeTimers.push(id);
+            });
+
+            // العد التنازلي الدرامي 3 - 2 - 1
+            activeTimers.push(setTimeout(() => showCountdown(3), 10500));
+            activeTimers.push(setTimeout(() => showCountdown(2), 11400));
+            activeTimers.push(setTimeout(() => showCountdown(1), 12300));
+            activeTimers.push(setTimeout(() => {
+                countdownOverlay.classList.add('hidden');
+                stageHack.classList.remove('shake-active');
+                progressFill.style.width = '100%';
+                progressPct.textContent = '100%';
+                showReveal();
+            }, 13200));
+        }
+
+        function showCountdown(n) {
+            countdownOverlay.classList.remove('hidden');
+            countdownNum.textContent = n;
+            sfxCountdownBeep(n === 1);
+            safeVibrate(70);
+        }
+
+        // تفاعل زر الهروب (يمازح المستخدم ويهرب منه)
+        const panicPhrases = [
+            'فات الأوان يا بطل! 😂',
+            'الزر معطل حالياً! 🚫',
+            'حاولت تهرب؟ 😎',
+            'لا مفر... استسلم! 😂',
+            'ما يشتغل الزر يا وحش!'
+        ];
+
+        panicBtn.addEventListener('click', () => {
+            state.panicTaps++;
+            const phrase = panicPhrases[(state.panicTaps - 1) % panicPhrases.length];
+            panicBtn.textContent = phrase;
+            const dx = (Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 40);
+            const dy = (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 14);
+            panicBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+            sfxKeyClick();
+            safeVibrate(40);
+        });
+
+        /* =========================================================
+           6. المرحلة 3: كشف المقلب وأداة التخصيص
+        ========================================================= */
+        function showReveal() {
+            stageHack.classList.add('hidden');
+            crtOverlay.classList.add('hidden');
+            bodyEl.className = 'mode-reveal';
+            stageReveal.classList.remove('hidden');
+
+            const victimName = state.to || 'بطل';
+            const senderName = state.from || 'صديقك';
+            document.getElementById('reveal-title').textContent = `هدّي أعصابك 😂 أكلت المقلب يا ${victimName}!`;
+            document.getElementById('reveal-sender').textContent = `تم تنفيذ المقلب بواسطة: ${senderName} 😉`;
+            document.getElementById('stat-taps').textContent = state.panicTaps;
+
+            const customMsgEl = document.getElementById('reveal-custom-msg');
+            if (state.msg) {
+                customMsgEl.textContent = `💬 رسالة لك: "${state.msg}"`;
+                customMsgEl.classList.remove('hidden');
+            } else {
+                customMsgEl.classList.add('hidden');
+            }
+
+            setCanvasMode('confetti');
+            sfxRevealChord();
+            safeVibrate([60, 40, 120]);
+            updateLiveLink();
+        }
+
+        // أداة تخصيص الرابط
+        const inpTo = document.getElementById('inp-to');
+        const inpFrom = document.getElementById('inp-from');
+        const inpMsg = document.getElementById('inp-msg');
+        const liveLinkEl = document.getElementById('live-link');
+        const baitOpts = document.querySelectorAll('.bait-opt');
+        let selectedBuilderBait = 'gift';
+
+        function syncBuilderInputs() {
+            inpTo.value = state.to;
+            inpFrom.value = state.from;
+            inpMsg.value = state.msg;
+            selectedBuilderBait = state.bait;
+            baitOpts.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.bait === selectedBuilderBait);
+            });
+            updateLiveLink();
+        }
+
+        function generateCustomURL() {
+            const base = window.location.origin + window.location.pathname;
+            const params = new URLSearchParams();
+            if (inpTo.value.trim()) params.set('to', inpTo.value.trim());
+            if (inpFrom.value.trim()) params.set('from', inpFrom.value.trim());
+            if (selectedBuilderBait !== 'gift') params.set('bait', selectedBuilderBait);
+            if (inpMsg.value.trim()) params.set('msg', inpMsg.value.trim());
+            const q = params.toString();
+            return q ? `${base}?${q}` : base;
+        }
+
+        function updateLiveLink() {
+            liveLinkEl.textContent = generateCustomURL();
+        }
+
+        [inpTo, inpFrom, inpMsg].forEach(el => el.addEventListener('input', updateLiveLink));
+
+        baitOpts.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedBuilderBait = btn.dataset.bait;
+                baitOpts.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                updateLiveLink();
+            });
+        });
+
+        function showToast(text) {
+            toastEl.textContent = text;
+            toastEl.classList.add('show');
+            setTimeout(() => toastEl.classList.remove('show'), 2400);
+        }
+
+        function copyText(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('تم النسخ ✅ أرسله لصديقك الآن!');
+            } catch (e) {
+                showToast('انسخ الرابط من المربع أعلاه 📋');
+            }
+        }
+
+        document.getElementById('copy-link-btn').addEventListener('click', () => {
+            copyText(generateCustomURL());
+        });
+
+        document.getElementById('wa-share-btn').addEventListener('click', () => {
+            const url = generateCustomURL();
+            const friend = inpTo.value.trim() ? `يا ${inpTo.value.trim()} ` : '';
+            const intro = selectedBuilderBait === 'voice'
+                ? `سجلت لك رسالة صوتية خاصة ${friend}اسمعها هنا 🎙️:\n`
+                : selectedBuilderBait === 'photo'
+                ? `أرسلت لك صورة خاصة ${friend}شوفها قبل ما تختفي 📸:\n`
+                : `وصلتني لك مفاجأة خاصة ${friend}افتحها من هنا 🎁:\n`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(intro + url)}`, '_blank');
+        });
+
+        document.getElementById('replay-btn').addEventListener('click', () => {
+            clearTimers();
+            state.to = inpTo.value.trim();
+            state.from = inpFrom.value.trim();
+            state.msg = inpMsg.value.trim();
+            state.bait = selectedBuilderBait;
+            applyBaitUI();
+            stageReveal.classList.add('hidden');
+            muteBtn.classList.add('hidden');
+            bodyEl.className = '';
+            stageBait.classList.remove('hidden');
+            setCanvasMode('idle');
+        });
+
+        // زر كتم الصوت
+        muteBtn.addEventListener('click', () => {
+            state.muted = !state.muted;
+            muteBtn.textContent = state.muted ? '🔇' : '🔊';
+        });
+
+        // ربط أزرار بدء المقلب
+        document.querySelectorAll('.start-trigger').forEach(btn => {
+            btn.addEventListener('click', startSimulation);
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            buildWaveform();
+            resizeCanvas();
+            detectLocalTelemetry();
+            parseURLParams();
+        };
+    </script>
+</body>
+</html>
